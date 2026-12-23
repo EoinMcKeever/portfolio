@@ -1,7 +1,6 @@
 import { ArrowUpRight, Github, Linkedin } from "lucide-react";
 import { PageIntro } from "@/components/layout";
-import { Draft, ContactForm } from "@/components/contact";
-import { getDeliveryConfig } from "@/lib/delivery";
+import { ContactForm } from "@/components/contact";
 import { profile } from "@/data/profile";
 export const metadata = {
   title: "Contact",
@@ -24,7 +23,7 @@ export default function Contact() {
         description="Based in Ireland. I’m interested in software and data roles, technical collaborations and questions about my work."
       />
       <div className="wrap block-space contact-grid">
-        {getDeliveryConfig() ? <ContactForm /> : <Draft />}
+        <ContactForm />
         <section className="channels">
           <h2>
             Find me online<span className="stop">.</span>
