@@ -1,0 +1,40 @@
+<h2 id="problem">The problem</h2>
+
+A healthy API can still be running yesterday’s code. If I push a change from my development PC, I want to know that the host picked up **that exact revision**. A green build and a successful HTTP response only answer part of the question.
+
+I also wanted to keep compilers, dependencies and the source checkout off the host. The machine running the application should only need to pull and start a tested image.
+
+<h2 id="architecture">How a push becomes a deployment</h2>
+
+<Architecture />
+
+1. **Validate.** GitHub Actions runs the Python tests, builds a Docker image and starts a container. The validation script checks the API from inside and outside the container.
+2. **Publish.** The pipeline gives the tested image a commit-specific tag and publishes it to GitHub Container Registry. It checks that the commit is still current before moving the `stable` tag.
+3. **Deploy.** A restricted token lets the workflow ask Coolify to pull the image. The workflow waits for the deployment to finish.
+4. **Verify.** The workflow reaches the API over a private connection and compares the reported revision with the commit that started the run.
+
+<h2 id="tradeoffs">Two decisions that mattered</h2>
+
+### Keep the image that passed validation
+
+A second build could pick up a different dependency or base image. Publishing the image the tests actually ran keeps the release tied to the evidence from validation.
+
+### Test the health check itself
+
+An early container started normally but Coolify marked it unhealthy. The slim Python image was missing `curl`, the program used to call `/health`. Adding it to the image fixed the probe. That failure is why I check the service from both sides of the container boundary.
+
+<h2 id="evidence">What the lab verified</h2>
+
+Two Ubuntu virtual machines represented the developer and the host. The test used a real Coolify instance, a local registry and a private HTTPS proxy. Three deployments exercised the same trigger, wait and verification steps as the release workflow.
+
+<Results />
+
+After the third deployment, the first application was still healthy at its original revision. A deliberately failing test also stopped validation before the stable image could change.
+
+The host then rebooted. Both APIs and the Coolify API came back before anyone logged in. The two applications reported the expected versions and commit IDs.
+
+<h2 id="limits">Where the evidence ends</h2>
+
+The lab substituted a local registry for live publishing and an HTTPS proxy for Tailscale. A clean Windows installation still needs an end-to-end run covering WSL2 startup, private access before sign-in and a fresh GitHub deployment.
+
+My next test is a cold boot on Windows followed by a change to just one application. I’ll check both revisions from the development machine before signing into the host.
