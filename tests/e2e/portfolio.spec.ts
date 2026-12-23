@@ -43,7 +43,7 @@ test("theme choice survives reload, mobile menu supports Escape and navigation",
     .getByRole("navigation", { name: "Mobile" })
     .getByRole("link", { name: "Contact" })
     .click();
-  await expect(page.getByRole("button", { name: "Copy message" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Send message" })).toBeVisible();
 });
 
 test("local email delivery is off and the CV is available", async ({ request }) => {
