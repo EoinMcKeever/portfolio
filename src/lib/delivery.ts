@@ -19,7 +19,22 @@ const config = z.object({
 type Config = z.infer<typeof config>;
 export function getDeliveryConfig() {
   const result = config.safeParse(process.env);
-  return result.success ? result.data : null;
+
+  if (!result.success) {
+    console.error(
+      "[Contact] Invalid configuration fields:",
+      JSON.stringify(
+        result.error.issues.map((issue) => ({
+          variable: issue.path.join("."),
+          code: issue.code,
+        })),
+      ),
+    );
+
+    return null;
+  }
+
+  return result.data;
 }
 
 export function clientId(headers: Headers, config: Config) {
